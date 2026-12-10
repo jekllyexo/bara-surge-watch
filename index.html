@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BARA | بارا — Proactive AI Emergency Surge Forecasting (Ha'il)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Inter & Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --surface-card: #FFFFFF;
+      --ink-header: #2E2B3F;
+      --ink-body: #334155;
+      --ink-muted: #64748B;
+      --primary-blue: #1E3A8A;
+      --primary-blue-soft: #EFF6FF;
+      --risk-normal: #059669;
+      --risk-normal-bg: #ECFDF5;
+      --risk-elevated: #D97706;
+      --risk-elevated-bg: #FFFBEB;
+      --risk-high: #DC2626;
+      --risk-high-bg: #FEF2F2;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--ink-body);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[dir="rtl"] body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+
+    .card-clinical {
+      background-color: var(--surface-card);
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+      transition: all 0.2s ease;
+    }
+
+    .card-clinical:hover {
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1E3A8A;
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1E3A8A;
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Operational Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-[#1E3A8A] flex items-center justify-center text-white shadow-sm shrink-0">
+          <!-- Pulse / Surge Wave SVG -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l2.5-6 4 12 2.5-6H21" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#2E2B3F]">
+              BARA <span class="text-slate-300 font-normal">|</span> <span class="text-[#1E3A8A]">بارا</span>
+            </h1>
+            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-50 text-[#1E3A8A] border border-blue-200" data-i18n="pilotBadge">
+              Ha'il Regional Pilot • v1.0
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5" data-i18n="subtitle">
+            Proactive AI System for Emergency Department Surge Forecasting in Ha'il
+          </p>
+        </div>
+      </div>
+
+      <!-- Status Pills & Language Toggle -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Huawei Cloud: ECS • RDS • DCS Redis • ModelArts</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs font-semibold text-[#2E2B3F]">
+          <svg class="w-3.5 h-3.5 text-[#1E3A8A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span data-i18n="activeRegion">Active Region: Ha'il (حائل)</span>
+        </div>
+
+        <button id="langToggle" onclick="toggleLanguage()" class="px-3.5 py-1.5 rounded-xl bg-[#2E2B3F] hover:bg-[#1E3A8A] text-white text-xs font-semibold transition cursor-pointer shadow-sm">
+          عربي / EN
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1 w-full">
+
+    <!-- Top KPI & Risk Stratification Row -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1: Predicted Surge Load -->
+      <div class="card-clinical p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="kpiSurgeLabel">24–48h ED Surge Load</span>
+          <span class="p-1.5 rounded-lg bg-blue-50 text-[#1E3A8A]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="kpiSurgePct" class="text-3xl font-extrabold text-[#2E2B3F]">+8%</span>
+          <span id="kpiVisitsText" class="text-xs font-medium text-slate-500">(~410 visits/24h)</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-2" data-i18n="kpiSurgeSub">vs. Ha'il regional historical baseline (380/day)</p>
+      </div>
+
+      <!-- KPI 2: Risk Tier & Confidence -->
+      <div class="card-clinical p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="kpiRiskLabel">Surge Risk & Confidence</span>
+          <span id="riskBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Normal Baseline
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="kpiConfidence" class="text-3xl font-extrabold text-[#2E2B3F]">93.4%</span>
+          <span class="text-xs font-medium text-slate-500" data-i18n="confidenceUnit">Model Confidence</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-2" data-i18n="kpiRiskSub">Calibrated via ModelArts lag-feature ensemble</p>
+      </div>
+
+      <!-- KPI 3: Primary Surge Driver / Category -->
+      <div class="card-clinical p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="kpiDriverLabel">Primary Affected Category</span>
+          <span class="p-1.5 rounded-lg bg-amber-50 text-amber-700">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-3">
+          <span id="kpiPrimaryCategory" class="text-lg sm:text-xl font-bold text-[#2E2B3F] block leading-snug">Balanced General & Urgent</span>
+        </div>
+        <p id="kpiTriggerNote" class="text-xs text-slate-500 mt-2">No acute environmental or traffic anomaly</p>
+      </div>
+
+      <!-- KPI 4: Actionable Lead Time -->
+      <div class="card-clinical p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="kpiLeadLabel">Early Warning Window</span>
+          <span class="p-1.5 rounded-lg bg-indigo-50 text-[#1E3A8A]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-3">
+          <span id="kpiLeadWindow" class="text-xl sm:text-2xl font-extrabold text-[#1E3A8A]">Routine Monitoring</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-2" data-i18n="kpiLeadSub">DCS Redis low-latency alert threshold active</p>
+      </div>
+    </section>
+
+    <!-- Main Interactive Workspace: Simulator Controls + Forecasting Charts -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left Column: Ha'il Scenario & Multi-Factor Simulator -->
+      <div class="lg:col-span-4 card-clinical p-5 sm:p-6 flex flex-col justify-between space-y-5">
+        <div>
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+            <div>
+              <h2 class="text-base font-bold text-[#2E2B3F]" data-i18n="simTitle">Ha'il Trigger Simulator</h2>
+              <p class="text-xs text-slate-500 mt-0.5" data-i18n="simSubtitle">Test multi-factor environmental & traffic triggers</p>
+            </div>
+            <span class="px-2 py-1 text-[11px] font-semibold rounded-md bg-slate-100 text-slate-600">What-If</span>
+          </div>
+
+          <!-- Preset Scenario Buttons -->
+          <div class="mt-4">
+            <label class="block text-xs font-semibold text-slate-500 mb-2" data-i18n="presetLabel">Quick Ha'il Scenarios:</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="applyPreset('normal')" id="btn-normal" class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold border border-blue-200 bg-blue-50 text-[#1E3A8A] text-start transition cursor-pointer" data-i18n="presetNormal">
+                Normal Baseline
+              </button>
+              <button onclick="applyPreset('dust')" id="btn-dust" class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-start transition cursor-pointer" data-i18n="presetDust">
+                Ha'il Dust Storm
+              </button>
+              <button onclick="applyPreset('traffic')" id="btn-traffic" class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-start transition cursor-pointer" data-i18n="presetTraffic">
+                Highway Peak & Rain
+              </button>
+              <button onclick="applyPreset('holiday')" id="btn-holiday" class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-start transition cursor-pointer" data-i18n="presetHoliday">
+                Holiday & Heatwave
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Parameter Sliders -->
+          <div class="mt-5 space-y-4">
+            <!-- PM10 Slider -->
+            <div>
+              <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+                <span class="text-slate-700" data-i18n="sliderPm10">Dust & Air Quality (PM10)</span>
+                <span id="valPm10" class="px-2 py-0.5 rounded bg-slate-100 text-[#1E3A8A] font-bold">65 µg/m³</span>
+              </div>
+              <input type="range" id="inputPm10" min="20" max="600" value="65" oninput="updateSimulation()" />
+              <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>20 (Clear)</span>
+                <span>250 (Dusty)</span>
+                <span>600 (Severe Storm)</span>
+              </div>
+            </div>
+
+            <!-- Temperature Slider -->
+            <div>
+              <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+                <span class="text-slate-700" data-i18n="sliderTemp">Ambient Temperature (°C)</span>
+                <span id="valTemp" class="px-2 py-0.5 rounded bg-slate-100 text-[#1E3A8A] font-bold">26 °C</span>
+              </div>
+              <input type="range" id="inputTemp" min="4" max="48" value="26" oninput="updateSimulation()" />
+              <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>4°C (Cold)</span>
+                <span>26°C (Mild)</span>
+                <span>48°C (Extreme Heat)</span>
+              </div>
+            </div>
+
+            <!-- Traffic Congestion Slider -->
+            <div>
+              <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+                <span class="text-slate-700" data-i18n="sliderTraffic">Ha'il Road & Highway Traffic</span>
+                <span id="valTraffic" class="px-2 py-0.5 rounded bg-slate-100 text-[#1E3A8A] font-bold">32%</span>
+              </div>
+              <input type="range" id="inputTraffic" min="10" max="100" value="32" oninput="updateSimulation()" />
+              <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>10% (Low)</span>
+                <span>55% (Moderate)</span>
+                <span>100% (Heavy/Rain)</span>
+              </div>
+            </div>
+
+            <!-- Seasonal / Calendar Selector -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="sliderSeason">Calendar & Seasonal Context</label>
+              <select id="inputSeason" onchange="updateSimulation()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#1E3A8A]">
+                <option value="1.0" data-i18n="optWeekday">Regular Weekday (1.00x)</option>
+                <option value="1.15" data-i18n="optWeekend">Weekend / Local Event (1.15x)</option>
+                <option value="1.32" data-i18n="optHoliday">School Holiday / Peak Season (1.32x)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Model Note -->
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-500 leading-relaxed" data-i18n="simNote">
+          <strong>Lag-Aware AI Note:</strong> BARA models 12–48h delayed respiratory admissions following PM10 spikes alongside immediate trauma sensitivity from highway congestion.
+        </div>
+      </div>
+
+      <!-- Right Column: Visual Forecasting Charts -->
+      <div class="lg:col-span-8 space-y-6">
+        <!-- Chart 1: 48-Hour ED Surge Trajectory -->
+        <div class="card-clinical p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-[#2E2B3F]" data-i18n="chart1Title">48-Hour Emergency Surge Forecast Trajectory (Ha'il)</h2>
+              <p class="text-xs text-slate-500" data-i18n="chart1Sub">Predicted hourly ED arrivals vs. regional historical baseline with confidence band</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A8A] bg-blue-50 px-2.5 py-1 rounded-lg self-start">
+              <span class="w-2 h-2 rounded-full bg-[#1E3A8A]"></span>
+              <span data-i18n="horizonBadge">Horizon: +48 Hours</span>
+            </span>
+          </div>
+          <div class="relative w-full h-64 sm:h-72">
+            <canvas id="surgeTrajectoryChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Case Category Breakdown + Readiness Checklist -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+          <!-- Category Breakdown Chart -->
+          <div class="md:col-span-5 card-clinical p-5">
+            <h3 class="text-sm font-bold text-[#2E2B3F]" data-i18n="chart2Title">Predicted Case Mix Shift</h3>
+            <p class="text-xs text-slate-500 mb-3" data-i18n="chart2Sub">Expected distribution by clinical department</p>
+            <div class="relative w-full h-52">
+              <canvas id="categoryChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Actionable Readiness Checklist -->
+          <div class="md:col-span-7 card-clinical p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-[#2E2B3F]" data-i18n="actionTitle">Proactive Readiness Recommendations</h3>
+                <span id="actionTierLabel" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Tier 1: Standard</span>
+              </div>
+              <ul id="recommendationsList" class="space-y-2.5 text-xs text-slate-600">
+                <!-- Populated dynamically via JS -->
+              </ul>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+              <span data-i18n="decisionSupportNote">Decision-support guidance for Ha'il ED administration</span>
+              <span class="font-semibold text-[#1E3A8A]">BARA Engine</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ha'il Regional Hospital Coverage & Readiness Status -->
+    <section class="card-clinical p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-[#2E2B3F]" data-i18n="hailHospitalsTitle">Ha'il Regional Pilot — Facility Readiness View</h2>
+          <p class="text-xs text-slate-500" data-i18n="hailHospitalsSub">Simulated load distribution across primary emergency hubs in Ha'il</p>
+        </div>
+        <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full" data-i18n="pilotScopeTag">Active Pilot Scope: Ha'il Region</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="hospitalCardsContainer">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Nationwide Saudi Arabia Expansion & Huawei Cloud Architecture -->
+    <section class="card-clinical p-5 sm:p-6">
+      <div class="mb-5">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#1E3A8A]" data-i18n="roadmapTag">Scalability & Cloud Architecture</span>
+        <h2 class="text-lg font-bold text-[#2E2B3F] mt-0.5" data-i18n="roadmapTitle">From Ha'il Regional Pilot to Nationwide Saudi Arabia Deployment</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1" data-i18n="roadmapSub">
+          Designed with decoupled region-specific weights on Huawei Cloud so BARA adapts to local climate, traffic, and seasonal patterns across the Kingdom.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Phase 1 -->
+        <div class="p-4 rounded-xl border-2 border-[#1E3A8A] bg-blue-50/40">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#1E3A8A] text-white" data-i18n="phase1Status">Phase 1 • Active Pilot</span>
+            <span class="text-xs font-bold text-[#1E3A8A]">Ha'il (حائل)</span>
+          </div>
+          <h3 class="text-sm font-bold text-[#2E2B3F]" data-i18n="phase1Title">Ha'il Multi-Factor Calibration</h3>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed" data-i18n="phase1Desc">
+            Validates PM10 dust lag features, desert temperature swings, highway accident patterns, and holiday surges using Huawei Cloud RDS, DCS Redis, and ECS.
+          </p>
+        </div>
+
+        <!-- Phase 2 -->
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700" data-i18n="phase2Status">Phase 2 • Regional Scaling</span>
+            <span class="text-xs font-semibold text-slate-500">KSA Regions</span>
+          </div>
+          <h3 class="text-sm font-bold text-[#2E2B3F]" data-i18n="phase2Title">Kingdom-Wide Adaptive Models</h3>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed" data-i18n="phase2Desc">
+            Deploys localized model profiles via Huawei Cloud ModelArts for Riyadh, Makkah, Madinah, and the Eastern Province—accounting for coastal humidity, urban density, and pilgrimage seasons.
+          </p>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-[#1E3A8A]" data-i18n="phase3Status">Phase 3 • Future Vision</span>
+            <span class="text-xs font-semibold text-slate-500">Privacy-First AI</span>
+          </div>
+          <h3 class="text-sm font-bold text-[#2E2B3F]" data-i18n="phase3Title">Federated Learning & Resource Optimization</h3>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed" data-i18n="phase3Desc">
+            Enables cross-hospital model improvement across Saudi health clusters without sharing raw patient records, paired with automated shift and bed readiness optimization.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>
+        <strong class="text-[#2E2B3F]">BARA | بارا</strong> — <span data-i18n="footerTag">Proactive Emergency Surge Forecasting Prototype (Ha'il Pilot → Kingdom Expansion)</span>
+      </div>
+      <div>
+        Huawei ICT Innovation Competition • Powered by Huawei Cloud
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    let currentLang = 'en';
+    let surgeChart = null;
+    let categoryChart = null;
+
+    const i18n = {
+      en: {
+        pilotBadge: "Ha'il Regional Pilot • v1.0",
+        subtitle: "Proactive AI System for Emergency Department Surge Forecasting in Ha'il",
+        activeRegion: "Active Region: Ha'il (حائل)",
+        kpiSurgeLabel: "24–48h ED Surge Load",
+        kpiSurgeSub: "vs. Ha'il regional historical baseline (380/day)",
+        kpiRiskLabel: "Surge Risk & Confidence",
+        confidenceUnit: "Model Confidence",
+        kpiRiskSub: "Calibrated via ModelArts lag-feature ensemble",
+        kpiDriverLabel: "Primary Affected Category",
+        kpiLeadLabel: "Early Warning Window",
+        kpiLeadSub: "DCS Redis low-latency alert threshold active",
+        simTitle: "Ha'il Trigger Simulator",
+        simSubtitle: "Test multi-factor environmental & traffic triggers",
+        presetLabel: "Quick Ha'il Scenarios:",
+        presetNormal: "Normal Baseline",
+        presetDust: "Ha'il Dust Storm",
+        presetTraffic: "Highway Peak & Rain",
+        presetHoliday: "Holiday & Heatwave",
+        sliderPm10: "Dust & Air Quality (PM10)",
+        sliderTemp: "Ambient Temperature (°C)",
+        sliderTraffic: "Ha'il Road & Highway Traffic",
+        sliderSeason: "Calendar & Seasonal Context",
+        optWeekday: "Regular Weekday (1.00x)",
+        optWeekend: "Weekend / Local Event (1.15x)",
+        optHoliday: "School Holiday / Peak Season (1.32x)",
+        simNote: "Lag-Aware AI Note: BARA models 12–48h delayed respiratory admissions following PM10 spikes alongside immediate trauma sensitivity from highway congestion.",
+        chart1Title: "48-Hour Emergency Surge Forecast Trajectory (Ha'il)",
+        chart1Sub: "Predicted hourly ED arrivals vs. regional historical baseline with confidence band",
+        horizonBadge: "Horizon: +48 Hours",
+        chart2Title: "Predicted Case Mix Shift",
+        chart2Sub: "Expected distribution by clinical department",
+        actionTitle: "Proactive Readiness Recommendations",
+        decisionSupportNote: "Decision-support guidance for Ha'il ED administration",
+        hailHospitalsTitle: "Ha'il Regional Pilot — Facility Readiness View",
+        hailHospitalsSub: "Simulated load distribution across primary emergency hubs in Ha'il",
+        pilotScopeTag: "Active Pilot Scope: Ha'il Region",
+        roadmapTag: "Scalability & Cloud Architecture",
+        roadmapTitle: "From Ha'il Regional Pilot to Nationwide Saudi Arabia Deployment",
+        roadmapSub: "Designed with decoupled region-specific weights on Huawei Cloud so BARA adapts to local climate, traffic, and seasonal patterns across the Kingdom.",
+        phase1Status: "Phase 1 • Active Pilot",
+        phase1Title: "Ha'il Multi-Factor Calibration",
+        phase1Desc: "Validates PM10 dust lag features, desert temperature swings, highway accident patterns, and holiday surges using Huawei Cloud RDS, DCS Redis, and ECS.",
+        phase2Status: "Phase 2 • Regional Scaling",
+        phase2Title: "Kingdom-Wide Adaptive Models",
+        phase2Desc: "Deploys localized model profiles via Huawei Cloud ModelArts for Riyadh, Makkah, Madinah, and the Eastern Province—accounting for coastal humidity, urban density, and pilgrimage seasons.",
+        phase3Status: "Phase 3 • Future Vision",
+        phase3Title: "Federated Learning & Resource Optimization",
+        phase3Desc: "Enables cross-hospital model improvement across Saudi health clusters without sharing raw patient records, paired with automated shift and bed readiness optimization.",
+        footerTag: "Proactive Emergency Surge Forecasting Prototype (Ha'il Pilot → Kingdom Expansion)"
+      },
+      ar: {
+        pilotBadge: "النموذج التجريبي لمنطقة حائل • v1.0",
+        subtitle: "نظام ذكاء اصطناعي للتنبؤ الاستباقي بالضغط على أقسام الطوارئ في حائل",
+        activeRegion: "المنطقة النشطة: حائل (Ha'il)",
+        kpiSurgeLabel: "الضغط المتوقع خلال 24–48 ساعة",
+        kpiSurgeSub: "مقارنةً بخط الأساس التاريخي لمنطقة حائل (380 حالة/يوم)",
+        kpiRiskLabel: "مستوى الخطر ودرجة الثقة",
+        confidenceUnit: "ثقة النموذج",
+        kpiRiskSub: "معاير عبر نماذج السلاسل الزمنية على ModelArts",
+        kpiDriverLabel: "الفئة الأكثر تأثراً بالزيادة",
+        kpiLeadLabel: "نافذة الإنذار المبكر",
+        kpiLeadSub: "تنبيهات منخفضة التأخير عبر Huawei Cloud DCS Redis",
+        simTitle: "محاكي العوامل المؤثرة في حائل",
+        simSubtitle: "اختبر تأثير الغبار والطقس والمرور والمواسم لحظياً",
+        presetLabel: "سيناريوهات سريعة لمنطقة حائل:",
+        presetNormal: "يوم مستقر (الأساس)",
+        presetDust: "عاصفة غبارية (PM10)",
+        presetTraffic: "ذروة مرورية وأمطار",
+        presetHoliday: "إجازة وموجة حارة",
+        sliderPm10: "الغبار وجودة الهواء (PM10)",
+        sliderTemp: "درجة الحرارة (°C)",
+        sliderTraffic: "كثافة المرور والطرق السريعة",
+        sliderSeason: "المواسم والإجازات والتقويم",
+        optWeekday: "يوم عمل اعتيادي (1.00x)",
+        optWeekend: "نهاية أسبوع / فعالية محلية (1.15x)",
+        optHoliday: "إجازة مدرسية / موسم ذروة (1.32x)",
+        simNote: "ملاحظة الذكاء الاصطناعي: يلتقط بارا الأثر المتأخر (12–48 ساعة) لموجات الغبار على الحالات التنفسية، إلى جانب الارتباط المباشر بين الذروة المرورية وإصابات الحوادث.",
+        chart1Title: "مسار التنبؤ بضغط الطوارئ خلال 48 ساعة القادمة (حائل)",
+        chart1Sub: "مقارنة الحالات المتوقعة بخط الأساس التاريخي مع نطاق الثقة التنبؤي",
+        horizonBadge: "أفق التنبؤ: +48 ساعة",
+        chart2Title: "توزيع الحالات المتوقعة حسب الفئة",
+        chart2Sub: "نسبة الحالات التنفسية والإصابات والحالات العاجلة",
+        actionTitle: "توصيات الاستعداد المبكر لإدارة الطوارئ",
+        decisionSupportNote: "توصيات مساندة للقرار لإدارات الطوارئ في حائل",
+        hailHospitalsTitle: "تطبيق حائل — مؤشر جاهزية المنشآت الرئيسية",
+        hailHospitalsSub: "محاكاة توزيع الضغط المتوقع على مراكز الطوارئ الرئيسية في حائل",
+        pilotScopeTag: "نطاق التطبيق الحالي: منطقة حائل",
+        roadmapTag: "قابلية التوسع والبنية السحابية",
+        roadmapTitle: "من التطبيق في حائل إلى التوسع على مستوى المملكة العربية السعودية",
+        roadmapSub: "بنية مرنة على سحابة هواوي تفصل أوزان كل منطقة لتتكيّف مع المناخ والكثافة المرورية والمواسم في مختلف مناطق المملكة.",
+        phase1Status: "المرحلة 1 • التطبيق الفعلي",
+        phase1Title: "المعايرة المحلية لمنطقة حائل",
+        phase1Desc: "اختبار تأثير موجات الغبار (PM10) وتقلبات الحرارة والطرق السريعة والمواسم في حائل باستخدام Huawei Cloud RDS وDCS Redis وECS.",
+        phase2Status: "المرحلة 2 • التوسع المناطقي",
+        phase2Title: "نماذج متكيّفة لمناطق المملكة",
+        phase2Desc: "توسيع النماذج عبر ModelArts لتشمل الرياض ومكة المكرمة والمدينة المنورة والمنطقة الشرقية مع مراعاة الرطوبة الساحلية والكثافة الحضرية ومواسم الحج والعمرة.",
+        phase3Status: "المرحلة 3 • التطوير المستقبلي",
+        phase3Title: "التعلم الفيدرالي وتحسين الموارد",
+        phase3Desc: "تطوير نماذج مشتركة بين المستشفيات والتجمعات الصحية بالتعلم الفيدرالي دون مشاركة بيانات المرضى الخام، مع تقدير الاحتياج للكوادر والأسرة.",
+        footerTag: "نموذج بارا للتنبؤ الاستباقي بضغط الطوارئ (تطبيق حائل ← التوسع للمملكة)"
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) {
+          el.textContent = i18n[currentLang][key];
+        }
+      });
+
+      updateSimulation();
+    }
+
+    function applyPreset(type) {
+      const pm10El = document.getElementById('inputPm10');
+      const tempEl = document.getElementById('inputTemp');
+      const trafficEl = document.getElementById('inputTraffic');
+      const seasonEl = document.getElementById('inputSeason');
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.classList.remove('border-blue-200', 'bg-blue-50', 'text-[#1E3A8A]');
+        btn.classList.add('border-slate-200', 'bg-white', 'text-slate-700');
+      });
+
+      const activeBtn = document.getElementById('btn-' + type);
+      if (activeBtn) {
+        activeBtn.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
+        activeBtn.classList.add('border-blue-200', 'bg-blue-50', 'text-[#1E3A8A]');
+      }
+
+      if (type === 'normal') {
+        pm10El.value = 65;
+        tempEl.value = 26;
+        trafficEl.value = 32;
+        seasonEl.value = "1.0";
+      } else if (type === 'dust') {
+        pm10El.value = 460;
+        tempEl.value = 33;
+        trafficEl.value = 48;
+        seasonEl.value = "1.0";
+      } else if (type === 'traffic') {
+        pm10El.value = 110;
+        tempEl.value = 16;
+        trafficEl.value = 88;
+        seasonEl.value = "1.15";
+      } else if (type === 'holiday') {
+        pm10El.value = 240;
+        tempEl.value = 44;
+        trafficEl.value = 76;
+        seasonEl.value = "1.32";
+      }
+
+      updateSimulation();
+    }
+
+    function computeModel(pm10, temp, traffic, seasonMult) {
+      // Baseline daily arrivals across Ha'il pilot facilities = 380
+      const baseDaily = 380;
+
+      // Non-linear environmental & traffic contributions
+      const dustImpact = pm10 > 120 ? Math.pow((pm10 - 120) / 480, 1.15) * 0.34 : 0.02;
+      const heatOrColdImpact = temp > 38 ? ((temp - 38) / 10) * 0.14 : (temp < 10 ? ((10 - temp) / 6) * 0.09 : 0.01);
+      const trafficImpact = traffic > 45 ? ((traffic - 45) / 55) * 0.24 : 0.02;
+      const seasonImpact = (seasonMult - 1.0);
+
+      const totalSurgeRatio = dustImpact + heatOrColdImpact + trafficImpact + seasonImpact;
+      const surgePct = Math.round(totalSurgeRatio * 100);
+      const predictedDaily = Math.round(baseDaily * (1 + totalSurgeRatio));
+
+      // Confidence score decreases slightly at extreme tails
+      const confidence = Math.max(84.2, Math.min(95.8, 94.5 - (totalSurgeRatio * 11.5))).toFixed(1);
+
+      // Category shares
+      let respShare = 26 + (dustImpact * 95) + (temp < 10 ? 8 : 0);
+      let traumaShare = 24 + (trafficImpact * 85);
+      let generalShare = 50 + (heatOrColdImpact * 55) + (seasonImpact * 35);
+
+      const sumShares = respShare + traumaShare + generalShare;
+      respShare = Math.round((respShare / sumShares) * 100);
+      traumaShare = Math.round((traumaShare / sumShares) * 100);
+      generalShare = 100 - respShare - traumaShare;
+
+      // Determine Risk Tier
+      let tier = 'normal';
+      if (surgePct >= 34) {
+        tier = 'high';
+      } else if (surgePct >= 16) {
+        tier = 'elevated';
+      }
+
+      // Determine Primary Category
+      let primaryCat = 'general';
+      if (respShare >= traumaShare && respShare >= generalShare && dustImpact > 0.08) {
+        primaryCat = 'respiratory';
+      } else if (traumaShare >= respShare && trafficImpact > 0.08) {
+        primaryCat = 'trauma';
+      } else if (dustImpact > traumaImpact && dustImpact > 0.12) {
+        primaryCat = 'respiratory';
+      }
+
+      return {
+        surgePct,
+        predictedDaily,
+        confidence,
+        tier,
+        primaryCat,
+        respShare,
+        traumaShare,
+        generalShare,
+        totalSurgeRatio
+      };
+    }
+
+    function updateSimulation() {
+      const pm10 = parseInt(document.getElementById('inputPm10').value, 10);
+      const temp = parseInt(document.getElementById('inputTemp').value, 10);
+      const traffic = parseInt(document.getElementById('inputTraffic').value, 10);
+      const seasonMult = parseFloat(document.getElementById('inputSeason').value);
+
+      document.getElementById('valPm10').textContent = `${pm10} µg/m³`;
+      document.getElementById('valTemp').textContent = `${temp} °C`;
+      document.getElementById('valTraffic').textContent = `${traffic}%`;
+
+      const res = computeModel(pm10, temp, traffic, seasonMult);
+
+      // Update KPI 1
+      document.getElementById('kpiSurgePct').textContent = `+${res.surgePct}%`;
+      document.getElementById('kpiVisitsText').textContent = currentLang === 'en'
+        ? `(~${res.predictedDaily} visits/24h)`
+        : `(~${res.predictedDaily} زيارة/24 ساعة)`;
+
+      // Update KPI 2
+      document.getElementById('kpiConfidence').textContent = `${res.confidence}%`;
+      const riskBadge = document.getElementById('riskBadge');
+      const actionTierLabel = document.getElementById('actionTierLabel');
+
+      if (res.tier === 'high') {
+        riskBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200";
+        riskBadge.textContent = currentLang === 'en' ? "High Surge Alert" : "تنبيه ضغط مرتفع";
+        actionTierLabel.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-red-50 text-red-700";
+        actionTierLabel.textContent = currentLang === 'en' ? "Tier 3: High Readiness" : "المستوى 3: استنفار مبكر";
+      } else if (res.tier === 'elevated') {
+        riskBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200";
+        riskBadge.textContent = currentLang === 'en' ? "Elevated Load" : "ارتفاع متوسط متوقع";
+        actionTierLabel.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700";
+        actionTierLabel.textContent = currentLang === 'en' ? "Tier 2: Elevated Watch" : "المستوى 2: متابعة معززة";
+      } else {
+        riskBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
+        riskBadge.textContent = currentLang === 'en' ? "Normal Baseline" : "ضمن المعدل الطبيعي";
+        actionTierLabel.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700";
+        actionTierLabel.textContent = currentLang === 'en' ? "Tier 1: Standard" : "المستوى 1: اعتيادي";
+      }
+
+      // Update KPI 3 (Primary Category & Trigger)
+      const catEl = document.getElementById('kpiPrimaryCategory');
+      const noteEl = document.getElementById('kpiTriggerNote');
+      if (res.primaryCat === 'respiratory') {
+        catEl.textContent = currentLang === 'en' ? "Respiratory & Asthma Cases" : "الحالات التنفسية والربو";
+        noteEl.textContent = currentLang === 'en'
+          ? `Driven by PM10 (${pm10} µg/m³) & air quality lag`
+          : `مدفوعة بارتفاع الغبار PM10 (${pm10} ميكروغرام/م³)`;
+      } else if (res.primaryCat === 'trauma') {
+        catEl.textContent = currentLang === 'en' ? "Trauma & Road Injuries" : "الإصابات والحوادث المرورية";
+        noteEl.textContent = currentLang === 'en'
+          ? `Driven by Ha'il highway congestion (${traffic}%)`
+          : `مدفوعة بكثافة المرور على الطرق (${traffic}%)`;
+      } else {
+        catEl.textContent = currentLang === 'en' ? "General Urgent & Heat/Seasonal" : "الحالات العاجلة والموسمية";
+        noteEl.textContent = currentLang === 'en'
+          ? `Temp ${temp}°C • Seasonal multiplier ${seasonMult}x`
+          : `الحرارة ${temp}°C • معامل الموسم ${seasonMult}x`;
+      }
+
+      // Update KPI 4 (Lead Window)
+      const leadEl = document.getElementById('kpiLeadWindow');
+      if (res.tier === 'high') {
+        leadEl.textContent = currentLang === 'en' ? "Peak in 12–30 Hours" : "الذروة خلال 12–30 ساعة";
+        leadEl.className = "text-xl sm:text-2xl font-extrabold text-red-600";
+      } else if (res.tier === 'elevated') {
+        leadEl.textContent = currentLang === 'en' ? "Peak in 18–42 Hours" : "الذروة خلال 18–42 ساعة";
+        leadEl.className = "text-xl sm:text-2xl font-extrabold text-amber-600";
+      } else {
+        leadEl.textContent = currentLang === 'en' ? "Routine Monitoring" : "مراقبة اعتيادية";
+        leadEl.className = "text-xl sm:text-2xl font-extrabold text-[#1E3A8A]";
+      }
+
+      updateRecommendations(res);
+      updateHospitalCards(res);
+      updateCharts(res);
+    }
+
+    function updateRecommendations(res) {
+      const list = document.getElementById('recommendationsList');
+      let items = [];
+
+      if (res.tier === 'high') {
+        items = currentLang === 'en' ? [
+          "Activate fast-track respiratory & nebulizer triage bay ahead of projected arrival wave.",
+          "Pre-alert on-call emergency physicians and nursing shift leads for +24h surge window.",
+          "Coordinate ambulance dispatch balancing across King Khalid Hospital and Ha'il General Hospital."
+        ] : [
+          "تفعيل مسار الفرز السريع للحالات التنفسية وأجهزة الاستنشاق قبل موجة الوصول المتوقعة.",
+          "تنبيه الأطباء المناوبين وقادة التمريض مسبقاً لنافذة الضغط خلال الـ 24 ساعة القادمة.",
+          "تنسيق توزيع سيارات الإسعاف بين مستشفى الملك خالد ومستشفى حائل العام لتجنب التكدس."
+        ];
+      } else if (res.tier === 'elevated') {
+        items = currentLang === 'en' ? [
+          "Verify oxygen, nebulizer, and trauma bay readiness before evening peak hours.",
+          "Prepare flexible standby shift coverage for the upcoming 18–36 hour window.",
+          "Monitor 6-hour rolling PM10 and highway traffic updates cached on Huawei Cloud DCS Redis."
+        ] : [
+          "التحقق من جاهزية أجهزة الأكسجين والاستنشاق وغرف الإصابات قبل ساعات الذروة المسائية.",
+          "تجهيز جدول المناوبة المرنة لتغطية الزيادة المحتملة خلال 18–36 ساعة القادمة.",
+          "متابعة تحديثات الغبار PM10 والمرور كل 6 ساعات عبر ذاكرة Huawei Cloud DCS Redis."
+        ];
+      } else {
+        items = currentLang === 'en' ? [
+          "Maintain standard Ha'il ED shift staffing and routine triage flow.",
+          "Continue automated ingestion of weather, PM10, and traffic feeds into Huawei Cloud RDS.",
+          "No early surge intervention required; false-alarm filter keeps operations uninterrupted."
+        ] : [
+          "الاستمرار بجدول المناوبات الاعتيادي وتدفق الفرز الطبيعي في طوارئ حائل.",
+          "مواصلة التغذية الآلية لبيانات الطقس والغبار والمرور إلى قاعدة بيانات Huawei Cloud RDS.",
+          "لا حاجة لإجراء استثنائي حالياً؛ مرشح الإنذارات الكاذبة يمنع الإزعاج التشغيلي."
+        ];
+      }
+
+      list.innerHTML = items.map(text => `
+        <li class="flex items-start gap-2.5">
+          <span class="mt-0.5 w-4 h-4 rounded-full bg-blue-50 text-[#1E3A8A] flex items-center justify-center shrink-0 text-[10px] font-bold">✓</span>
+          <span>${text}</span>
+        </li>
+      `).join('');
+    }
+
+    function updateHospitalCards(res) {
+      const container = document.getElementById('hospitalCardsContainer');
+      const hospitals = [
+        {
+          nameEn: "King Khalid Hospital — Ha'il",
+          nameAr: "مستشفى الملك خالد بحائل",
+          focusEn: "Major Trauma & General Emergency Hub",
+          focusAr: "مركز رئيسي للإصابات والطوارئ العامة",
+          factor: 1.06
+        },
+        {
+          nameEn: "Ha'il General Hospital",
+          nameAr: "مستشفى حائل العام",
+          focusEn: "Acute Medical & Respiratory Care",
+          focusAr: "الرعاية الحادة والحالات التنفسية",
+          factor: 1.02
+        },
+        {
+          nameEn: "King Salman Specialist Hospital",
+          nameAr: "مستشفى الملك سلمان التخصصي",
+          focusEn: "Specialized Referral & High-Acuity Support",
+          focusAr: "الإحالات التخصصية والحالات الحرجة",
+          factor: 0.94
+        }
+      ];
+
+      container.innerHTML = hospitals.map(h => {
+        const localSurge = Math.max(2, Math.round(res.surgePct * h.factor));
+        let badgeStyle = "bg-emerald-50 text-emerald-700 border-emerald-200";
+        let statusText = currentLang === 'en' ? "Balanced" : "مستقر";
+
+        if (localSurge >= 34) {
+          badgeStyle = "bg-red-50 text-red-700 border-red-200";
+          statusText = currentLang === 'en' ? "Prepare Surge Bay" : "استعداد للضغط";
+        } else if (localSurge >= 16) {
+          badgeStyle = "bg-amber-50 text-amber-700 border-amber-200";
+          statusText = currentLang === 'en' ? "Watchlist" : "مراقبة نشطة";
+        }
+
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-bold text-[#2E2B3F]">${currentLang === 'en' ? h.nameEn : h.nameAr}</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">${currentLang === 'en' ? h.focusEn : h.focusAr}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${badgeStyle} shrink-0">${statusText}</span>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200/70 flex items-center justify-between text-xs">
+              <span class="text-slate-500">${currentLang === 'en' ? 'Projected Load:' : 'الضغط المتوقع:'}</span>
+              <span class="font-extrabold text-[#1E3A8A]">+${localSurge}%</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateCharts(res) {
+      const labels = ['Now', '+6h', '+12h', '+18h', '+24h', '+30h', '+36h', '+42h', '+48h'];
+      const baselineCurve = [15, 14, 18, 22, 19, 15, 17, 21, 18];
+
+      // Lag wave peaks between +18h and +36h
+      const lagMultipliers = [0.25, 0.45, 0.78, 1.05, 1.18, 1.12, 0.92, 0.68, 0.48];
+      const predictedCurve = baselineCurve.map((base, idx) => {
+        return Math.round((base * (1 + res.totalSurgeRatio * lagMultipliers[idx])) * 10) / 10;
+      });
+      const upperBand = predictedCurve.map(v => Math.round((v * 1.09) * 10) / 10);
+      const lowerBand = predictedCurve.map(v => Math.round((v * 0.91) * 10) / 10);
+
+      const lineColor = res.tier === 'high' ? '#DC2626' : (res.tier === 'elevated' ? '#D97706' : '#1E3A8A');
+
+      if (!surgeChart) {
+        const ctx1 = document.getElementById('surgeTrajectoryChart').getContext('2d');
+        surgeChart = new Chart(ctx1, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Upper Confidence Band',
+                data: upperBand,
+                borderColor: 'transparent',
+                backgroundColor: 'rgba(30, 58, 138, 0.08)',
+                fill: '+1',
+                pointRadius: 0,
+                tension: 0.35
+              },
+              {
+                label: 'BARA AI Predicted Arrivals/hr',
+                data: predictedCurve,
+                borderColor: lineColor,
+                backgroundColor: lineColor,
+                borderWidth: 3,
+                pointRadius: 3.5,
+                tension: 0.35
+              },
+              {
+                label: 'Lower Confidence Band',
+                data: lowerBand,
+                borderColor: 'transparent',
+                backgroundColor: 'rgba(30, 58, 138, 0.08)',
+                fill: '-1',
+                pointRadius: 0,
+                tension: 0.35
+              },
+              {
+                label: "Ha'il Historical Baseline",
+                data: baselineCurve,
+                borderColor: '#94A3B8',
+                borderDash: [5, 5],
+                borderWidth: 2,
+                pointRadius: 2,
+                tension: 0.35
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: {
+                  filter: item => !item.text.includes('Band'),
+                  usePointStyle: true,
+                  font: { size: 11 }
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: { color: '#F1F5F9' },
+                ticks: { font: { size: 11 } }
+              },
+              x: {
+                grid: { display: false },
+                ticks: { font: { size: 11 } }
+              }
+            }
+          }
+        });
+      } else {
+        surgeChart.data.datasets[0].data = upperBand;
+        surgeChart.data.datasets[1].data = predictedCurve;
+        surgeChart.data.datasets[1].borderColor = lineColor;
+        surgeChart.data.datasets[1].backgroundColor = lineColor;
+        surgeChart.data.datasets[2].data = lowerBand;
+        surgeChart.data.datasets[1].label = currentLang === 'en' ? 'BARA AI Predicted Arrivals/hr' : 'توقع بارا (حالة/ساعة)';
+        surgeChart.data.datasets[3].label = currentLang === 'en' ? "Ha'il Historical Baseline" : 'خط الأساس التاريخي (حائل)';
+        surgeChart.update();
+      }
+
+      const catLabels = currentLang === 'en'
+        ? ['Respiratory', 'Trauma / Road', 'General Urgent']
+        : ['تنفسية', 'حوادث وإصابات', 'عاجلة عامة'];
+
+      if (!categoryChart) {
+        const ctx2 = document.getElementById('categoryChart').getContext('2d');
+        categoryChart = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: catLabels,
+            datasets: [{
+              data: [res.respShare, res.traumaShare, res.generalShare],
+              backgroundColor: ['#1E3A8A', '#D97706', '#059669'],
+              borderWidth: 2,
+              borderColor: '#FFFFFF'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { usePointStyle: true, font: { size: 11 } }
+              }
+            }
+          }
+        });
+      } else {
+        categoryChart.data.labels = catLabels;
+        categoryChart.data.datasets[0].data = [res.respShare, res.traumaShare, res.generalShare];
+        categoryChart.update();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyPreset('normal');
+    });
+  </script>
+</body>
+</html>
